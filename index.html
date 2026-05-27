@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✦ Abundance Portal ✦</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #c9a227;
+      --gold2: #f0c040;
+      --gold3: #7a5c00;
+      --bg: #0d0a00;
+      --bg2: #160e00;
+      --bg3: #1e1500;
+      --surface: rgba(255,255,255,0.04);
+      --surface2: rgba(255,255,255,0.07);
+      --border: rgba(201,162,39,0.18);
+      --text: #f5e9c8;
+      --text2: #b89a5a;
+      --text3: #7a6030;
+      --green: #1a5c2e;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ============ FLOATING NOTES BG ============ */
+    #notes-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .note-float {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold);
+      opacity: 0;
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      padding: 4px 10px;
+      white-space: nowrap;
+      animation: floatNote linear infinite;
+      background: rgba(201,162,39,0.04);
+      letter-spacing: 1px;
+    }
+    @keyframes floatNote {
+      0%   { transform: translateY(105vh) rotate(-6deg); opacity: 0; }
+      8%   { opacity: 0.14; }
+      92%  { opacity: 0.10; }
+      100% { transform: translateY(-8vh) rotate(6deg); opacity: 0; }
+    }
+
+    /* ============ LAYOUT ============ */
+    #app {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 0 80px;
+    }
+
+    /* ============ HEADER ============ */
+    .portal-header {
+      text-align: center;
+      padding: 2.5rem 1rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .portal-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 4px;
+      margin-bottom: 4px;
+    }
+    .portal-sub {
+      font-size: 12px;
+      color: var(--text3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .networth-hero {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, rgba(201,162,39,0.1), rgba(201,162,39,0.03));
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+    }
+    .networth-label { font-size: 11px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; }
+    .networth-value { font-size: 40px; font-weight: 600; color: var(--gold2); margin: 4px 0; letter-spacing: 2px; }
+    .networth-acct  { font-size: 12px; color: var(--text3); }
+    .streak-row { display: flex; justify-content: center; gap: 24px; margin-top: 1rem; }
+    .streak-item { text-align: center; }
+    .streak-num { font-size: 20px; font-weight: 600; color: var(--gold); }
+    .streak-lbl { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+    /* ============ CURRENCY TOGGLE ============ */
+    .currency-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 1rem;
+    }
+    .curr-btn {
+      padding: 6px 22px;
+      border-radius: 20px;
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--gold);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .curr-btn.active {
+      background: var(--gold);
+      color: #1a0f00;
+      font-weight: 600;
+    }
+
+    /* ============ TABS ============ */
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      padding: 0 1rem 1rem;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex-shrink: 0;
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text2);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: rgba(201,162,39,0.12);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    /* ============ SECTIONS ============ */
+    .section { display: none; padding: 0 1rem; }
+    .section.active { display: block; }
+
+    .sec-heading {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 1.5rem 0 0.75rem;
+    }
+
+    /* ============ CARDS ============ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .card label {
+      display: block;
+      font-size: 11px;
+      color: var(--text3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    /* ============ INPUTS ============ */
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 12px;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--gold);
+    }
+    input::placeholder, textarea::placeholder { color: var(--text3); }
+    textarea { resize: none; height: 72px; }
+    select option { background: #1e1500; }
+
+    /* ============ BUTTONS ============ */
+    .btn-gold {
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--gold);
+      color: #1a0f00;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-gold:active { opacity: 0.85; transform: scale(0.99); }
+    .btn-outline {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { background: rgba(201,162,39,0.08); }
+
+    /* ============ TIMES SELECTOR ============ */
+    .times-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .times-btn {
+      padding: 10px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .times-btn.selected {
+      border-color: var(--gold);
+      color: var(--gold2);
+      background: rgba(201,162,39,0.1);
+    }
+
+    /* ============ CHANT MODAL ============ */
+    #chant-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,0.96);
+      align-items: center;
+      justify-content: center;
+    }
+    #chant-modal.open { display: flex; }
+    .chant-inner {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      max-width: 400px;
+      width: 100%;
+    }
+    .chant-count-big {
+      font-size: 80px;
+      font-weight: 600;
+      color: var(--gold2);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .chant-of-label { font-size: 14px; color: rgba(255,255,255,0.35); margin: 4px 0 1.25rem; }
+    .chant-prog-wrap { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+    .chant-prog-fill { height: 100%; background: var(--gold2); border-radius: 2px; transition: width 0.25s; }
+    .chant-mantra-display {
+      font-size: 17px;
+      color: #fff;
+      line-height: 1.65;
+      min-height: 60px;
+      margin-bottom: 1.5rem;
+    }
+    .chant-tap-btn {
+      display: inline-block;
+      padding: 16px 48px;
+      background: var(--gold2);
+      border: none;
+      border-radius: 50px;
+      color: #1a0f00;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: transform 0.1s, opacity 0.1s;
+    }
+    .chant-tap-btn:active { transform: scale(0.96); opacity: 0.85; }
+    .chant-complete-text { display: none; color: var(--gold2); font-size: 15px; line-height: 1.8; margin: 1rem 0; white-space: pre-line; }
+    .chant-close { color: rgba(255,255,255,0.3); font-size: 12px; cursor: pointer; margin-top: 1.25rem; display: block; }
+
+    /* ============ PROCESSING MODAL ============ */
+    #proc-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      background: rgba(0,0,0,0.96);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    #proc-modal.open { display: flex; }
+    .proc-dots { display: flex; gap: 8px; }
+    .proc-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--gold2);
+      animation: pulseDot 1.2s infinite ease-in-out;
+    }
+    .proc-dot:nth-child(2) { animation-delay: .2s; }
+    .proc-dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes pulseDot { 0%,80%,100%{transform:scale(0.65);opacity:.4} 40%{transform:scale(1.1);opacity:1} }
+    .proc-title { font-size: 18px; font-weight: 600; color: var(--gold2); letter-spacing: 3px; }
+    .proc-sub   { font-size: 13px; color: rgba(255,255,255,.4); }
+    .proc-acct  { font-size: 22px; font-weight: 600; color: #fff; letter-spacing: 4px; }
+    #proc-success { display: none; text-align: center; }
+    #proc-success.show { display: block; }
+    .proc-tick { font-size: 48px; margin-bottom: 8px; }
+    .proc-amount { font-size: 24px; font-weight: 600; color: var(--gold2); margin-bottom: 4px; }
+    .proc-msg { font-size: 13px; color: rgba(255,255,255,.5); margin-bottom: 1.25rem; }
+
+    /* ============ RAIN OVERLAY ============ */
+    #rain-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .rain-note {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold2);
+      border: 1px solid var(--gold2);
+      border-radius: 4px;
+      padding: 3px 10px;
+      white-space: nowrap;
+      animation: rainFall linear forwards;
+      top: -40px;
+    }
+    @keyframes rainFall {
+      0%  { opacity: 0; }
+      15% { opacity: 1; }
+      90% { opacity: .8; }
+      100%{ top: 110vh; opacity: 0; }
+    }
+
+    /* ============ MOOD SECTION ============ */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+    .mood-btn {
+      padding: 12px 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .mood-btn:hover, .mood-btn.active {
+      background: var(--surface2);
+      border-color: var(--gold);
+    }
+    .mood-emoji { font-size: 22px; }
+    .mood-label { font-size: 10px; color: var(--text3); margin-top: 4px; }
+    .affirmation-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1.25rem;
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.75;
+      font-style: italic;
+      margin-bottom: 1rem;
+      min-height: 90px;
+    }
+
+    /* ============ TRACKERS ============ */
+    .tracker-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .tracker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .tracker-name { font-size: 13px; font-weight: 500; color: var(--text); }
+    .tracker-pct  { font-size: 13px; color: var(--gold); font-weight: 600; }
+    .tracker-bar  { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .tracker-fill { height: 100%; background: var(--gold); border-radius: 3px; transition: width .6s; }
+    .tracker-sub  { font-size: 11px; color: var(--text3); margin-top: 5px; }
+
+    /* ============ ACTIONS ============ */
+    .action-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      transition: background 0.2s;
+    }
+    .action-item.done { opacity: 0.55; }
+    .action-check {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 11px; color: transparent;
+      transition: all 0.2s;
+    }
+    .action-check.done { background: var(--gold); color: #1a0f00; border-color: var(--gold); }
+    .action-text { font-size: 13px; color: var(--text); line-height: 1.55; }
+    .action-reward { font-size: 11px; color: var(--gold); margin-top: 3px; }
+    .action-text-wrap { flex: 1; min-width: 0; }
+
+    /* ============ HISTORY ============ */
+    .history-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .hist-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; margin-top: 5px; }
+    .hist-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .hist-title { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+    .hist-amount { font-size: 13px; color: var(--gold); font-weight: 600; white-space: nowrap; }
+    .hist-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+    /* ============ MANIFEST MSG ============ */
+    .manifest-msg {
+      background: rgba(201,162,39,0.06);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 1rem;
+      line-height: 1.65;
+    }
+
+    /* ============ STAT GRID ============ */
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1rem; }
+    .stat-card { background: var(--surface); border-radius: var(--radius-sm); padding: 12px 8px 10px; text-align: center; }
+    .stat-val { font-size: 18px; font-weight: 600; color: var(--gold); }
+    .stat-lbl { font-size: 10px; color: var(--text3); margin-top: 3px; letter-spacing: .5px; }
+
+    /* ============ QUOTE ============ */
+    .abundance-quote {
+      background: rgba(201,162,39,0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .quote-text { font-size: 14px; color: var(--text2); line-height: 1.75; font-style: italic; }
+    .quote-author { font-size: 11px; color: var(--text3); margin-top: 6px; letter-spacing: 1px; }
+
+    /* ============ GAME BADGE ============ */
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      background: rgba(201,162,39,0.1);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--gold);
+    }
+    .badge.earned { background: rgba(201,162,39,0.2); border-color: var(--gold); }
+
+    /* ============ MISC ============ */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+    .empty-state { color: var(--text3); font-size: 13px; padding: 1.5rem 0; text-align: center; }
+    .small-note { font-size: 11px; color: var(--text3); line-height: 1.65; padding: 10px 14px; background: var(--surface); border-radius: var(--radius-sm); margin-top: 8px; }
+
+    @media (max-width: 400px) {
+      .chant-count-big { font-size: 64px; }
+      .portal-title { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating notes background -->
+<div id="notes-bg"></div>
+
+<!-- Rain overlay -->
+<div id="rain-overlay"></div>
+
+<!-- Chant Modal -->
+<div id="chant-modal">
+  <div class="chant-inner">
+    <div class="chant-count-big" id="chant-num">0</div>
+    <div class="chant-of-label" id="chant-of-label">of 108</div>
+    <div class="chant-prog-wrap">
+      <div class="chant-prog-fill" id="chant-prog" style="width:0%"></div>
+    </div>
+    <div class="chant-mantra-display" id="chant-display">Press to begin...</div>
+    <button class="chant-tap-btn" id="chant-tap-btn" onclick="tapChant()">✦ CHANT</button>
+    <div class="chant-complete-text" id="chant-complete-text"></div>
+    <span class="chant-close" onclick="closeChant()">close</span>
+  </div>
+</div>
+
+<!-- Processing Modal -->
+<div id="proc-modal">
+  <div class="proc-dots" id="proc-dots">
+    <div class="proc-dot"></div>
+    <div class="proc-dot"></div>
+    <div class="proc-dot"></div>
+  </div>
+  <div class="proc-title" id="proc-title">FUNDS FLOWING TO YOU</div>
+  <div class="proc-sub">Secure manifestation in progress...</div>
+  <div class="proc-acct" id="proc-acct-display">Account ending: ••</div>
+  <div id="proc-success">
+    <div class="proc-tick">✦</div>
+    <div class="proc-amount" id="proc-amount-text"></div>
+    <div class="proc-msg">Safely deposited in your account</div>
+    <button class="btn-gold" onclick="closeProc()" style="max-width:200px; margin:0 auto;">Close</button>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app">
+  <div class="portal-header">
+    <div class="portal-title">✦ ABUNDANCE PORTAL ✦</div>
+    <div class="portal-sub">Your sacred space for infinite wealth &amp; peace</div>
+    <div class="networth-hero">
+      <div class="networth-label">Your Net Worth</div>
+      <div class="networth-value" id="nw-val">₹0</div>
+      <div class="networth-acct" id="nw-acct">Account ending: ••</div>
+      <div class="streak-row">
+        <div class="streak-item">
+          <div class="streak-num" id="s-manifested">₹0</div>
+          <div class="streak-lbl">Manifested</div>
+        </div>
+        <div class="streak-item">
+          <div class="streak-num" id="s-chants">0</div>
+          <div class="streak-lbl">Chants</div>
+        </div>
+        <div class="streak-item">
+          <div class="streak-num" id="s-streak">0🔥</div>
+          <div class="streak-lbl">Day Streak</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="currency-toggle">
+    <button class="curr-btn active" id="btn-inr" onclick="setCurrency('INR',this)">₹ INR</button>
+    <button class="curr-btn"         id="btn-usd" onclick="setCurrency('USD',this)">$ USD</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('chant',this)">🕉 Chant</button>
+    <button class="tab"        onclick="showTab('wealth',this)">💰 Wealth</button>
+    <button class="tab"        onclick="showTab('mood',this)">🌸 Mood</button>
+    <button class="tab"        onclick="showTab('goals',this)">🎯 Goals</button>
+    <button class="tab"        onclick="showTab('history',this)">📜 History</button>
+    <button class="tab"        onclick="showTab('game',this)">🏆 Badges</button>
+  </div>
+
+  <!-- ===== CHANT SECTION ===== -->
+  <div class="section active" id="sec-chant">
+    <div class="card">
+      <label>Your mantra / affirmation</label>
+      <textarea id="mantra-input" placeholder="Om Shreem Mahalakshmiyei Namaha&#10;...or write your own powerful affirmation"></textarea>
+      <label>Manifestation amount (<span class="curr-sym">₹</span>)</label>
+      <input type="number" id="amount-input" placeholder="e.g. 1000000" />
+      <label>Chant how many times?</label>
+      <div class="times-grid">
+        <button class="times-btn selected" onclick="setTimes(21,this)">21</button>
+        <button class="times-btn"          onclick="setTimes(54,this)">54</button>
+        <button class="times-btn"          onclick="setTimes(108,this)">108</button>
+        <button class="times-btn"          onclick="setTimes(1008,this)">1008</button>
+      </div>
+      <label>Account last 2 digits</label>
+      <input type="text" id="acct-input" maxlength="2" placeholder="e.g. 42" style="width:80px;" />
+    </div>
+    <button class="btn-gold" onclick="startChant()">✦ BEGIN SACRED CHANTING ✦</button>
+    <div class="small-note" style="margin-top:12px;">
+      Each chant is a signal to the universe. Be present, breathe deeply, and feel the wealth flowing into your life with every repetition.
+    </div>
+  </div>
+
+  <!-- ===== WEALTH SECTION ===== -->
+  <div class="section" id="sec-wealth">
+    <div class="sec-heading">Manifestation snapshot</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val" id="w-total">₹0</div><div class="stat-lbl">Total Manifested</div></div>
+      <div class="stat-card"><div class="stat-val" id="w-chants">0</div><div class="stat-lbl">Total Chants</div></div>
+      <div class="stat-card"><div class="stat-val" id="w-sessions">0</div><div class="stat-lbl">Sessions</div></div>
+    </div>
+    <div class="manifest-msg" id="manifest-msg">Complete your first chanting session to unlock your personalised abundance message.</div>
+    <div class="sec-heading">Manifest a deposit</div>
+    <div class="card">
+      <label>Amount to manifest (<span class="curr-sym">₹</span>)</label>
+      <input type="number" id="dep-amount" placeholder="Enter amount" />
+      <label>Intention / source</label>
+      <input type="text" id="dep-note" placeholder="Business income, salary, investment..." />
+      <label>Account last 2 digits</label>
+      <input type="text" id="dep-acct" maxlength="2" placeholder="e.g. 42" style="width:80px;" />
+      <button class="btn-gold" onclick="processDeposit()" style="margin-top:4px;">✦ MANIFEST &amp; DEPOSIT ✦</button>
+    </div>
+  </div>
+
+  <!-- ===== MOOD SECTION ===== -->
+  <div class="section" id="sec-mood">
+    <div class="sec-heading">How are you feeling right now?</div>
+    <div class="mood-grid" id="mood-grid">
+      <button class="mood-btn" onclick="selectMood('happy',this)"><div class="mood-emoji">😄</div><div class="mood-label">Joyful</div></button>
+      <button class="mood-btn" onclick="selectMood('grateful',this)"><div class="mood-emoji">🙏</div><div class="mood-label">Grateful</div></button>
+      <button class="mood-btn" onclick="selectMood('calm',this)"><div class="mood-emoji">😌</div><div class="mood-label">Peaceful</div></button>
+      <button class="mood-btn" onclick="selectMood('hopeful',this)"><div class="mood-emoji">✨</div><div class="mood-label">Hopeful</div></button>
+      <button class="mood-btn" onclick="selectMood('sad',this)"><div class="mood-emoji">😔</div><div class="mood-label">Low</div></button>
+      <button class="mood-btn" onclick="selectMood('anxious',this)"><div class="mood-emoji">😰</div><div class="mood-label">Anxious</div></button>
+      <button class="mood-btn" onclick="selectMood('angry',this)"><div class="mood-emoji">😤</div><div class="mood-label">Frustrated</div></button>
+      <button class="mood-btn" onclick="selectMood('confused',this)"><div class="mood-emoji">🤔</div><div class="mood-label">Confused</div></button>
+    </div>
+    <div class="sec-heading">Your abundance affirmation</div>
+    <div class="affirmation-box" id="affirmation-box">Tap your mood above to receive a personalised message of abundance and peace.</div>
+    <button class="btn-outline" onclick="newAffirmation()">↻ New Affirmation</button>
+    <div class="sec-heading" style="margin-top:1.5rem;">Today's abundance quote</div>
+    <div class="abundance-quote" id="daily-quote">
+      <div class="quote-text" id="q-text">Loading...</div>
+      <div class="quote-author" id="q-author"></div>
+    </div>
+  </div>
+
+  <!-- ===== GOALS SECTION ===== -->
+  <div class="section" id="sec-goals">
+    <div class="sec-heading">Wealth trackers</div>
+    <div id="tracker-list"></div>
+    <div class="sec-heading">Daily abundance actions</div>
+    <div id="actions-list"></div>
+    <div class="small-note">
+      <strong style="color:var(--gold);">✦ Abundance principle:</strong> Every aligned action sends a signal to the universe that you are ready to receive. Act with faith — then receive with gratitude.
+    </div>
+  </div>
+
+  <!-- ===== HISTORY SECTION ===== -->
+  <div class="section" id="sec-history">
+    <div class="sec-heading">Session history</div>
+    <div id="history-list"></div>
+    <button class="btn-outline" onclick="clearHistory()" style="margin-top:1rem; opacity:0.5; font-size:12px;">Clear history</button>
+  </div>
+
+  <!-- ===== GAME / BADGES SECTION ===== -->
+  <div class="section" id="sec-game">
+    <div class="sec-heading">Your abundance level</div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:40px; margin-bottom:6px;" id="game-avatar">🌱</div>
+      <div style="font-size:18px; font-weight:600; color:var(--gold);" id="game-title">Seed of Wealth</div>
+      <div style="font-size:12px; color:var(--text3); margin-top:4px;" id="game-subtitle">Begin your journey</div>
+      <div class="chant-prog-wrap" style="margin-top:1rem;">
+        <div class="chant-prog-fill" id="game-prog" style="width:0%"></div>
+      </div>
+      <div style="font-size:11px; color:var(--text3); margin-top:4px;" id="game-next"></div>
+    </div>
+    <div class="sec-heading">Earned badges</div>
+    <div class="badge-row" id="badge-row"></div>
+    <div class="sec-heading">Motivational message</div>
+    <div class="manifest-msg" id="game-msg">Start chanting to unlock your first badge and rise through the levels of abundance!</div>
+  </div>
+</div>
+
+<script>
+/* ============================
+   DATA & STATE
+   ============================ */
+const LEVELS = [
+  { min:0,     avatar:'🌱', title:'Seed of Wealth',     sub:'Begin your journey' },
+  { min:1,     avatar:'🌿', title:'Sprouting Abundance', sub:'The roots are forming' },
+  { min:5,     avatar:'🌳', title:'Growing Prosperity',  sub:'Your tree is rising' },
+  { min:10,    avatar:'💫', title:'Aligned Being',        sub:'The universe hears you' },
+  { min:25,    avatar:'🌟', title:'Abundance Magnet',     sub:'Wealth flows naturally' },
+  { min:50,    avatar:'✨', title:'Prosperity Master',    sub:'You are the source' },
+  { min:100,   avatar:'👑', title:'Abundance Royalty',    sub:'Infinite wealth is yours' },
+];
+
+const BADGES_DEF = [
+  { id:'first_chant',  emoji:'🕉', label:'First Chant',    cond: s => s.totalChants >= 1 },
+  { id:'chant108',     emoji:'💯', label:'108 Chants',     cond: s => s.totalChants >= 108 },
+  { id:'chant1008',    emoji:'🔱', label:'1008 Chants',    cond: s => s.totalChants >= 1008 },
+  { id:'first_lakh',   emoji:'💰', label:'First Lakh',     cond: s => s.netWorth >= 100000 },
+  { id:'millionaire',  emoji:'💎', label:'Millionaire',    cond: s => s.netWorth >= 1000000 },
+  { id:'streak3',      emoji:'🔥', label:'3-Day Streak',   cond: s => s.streak >= 3 },
+  { id:'streak7',      emoji:'⚡', label:'7-Day Streak',   cond: s => s.streak >= 7 },
+  { id:'sessions5',    emoji:'🌟', label:'5 Sessions',     cond: s => s.sessions >= 5 },
+  { id:'gratitude',    emoji:'🙏', label:'Gratitude King', cond: s => s.moodCount?.grateful >= 3 },
+  { id:'peace',        emoji:'☮',  label:'Peace Seeker',   cond: s => s.moodCount?.calm >= 3 },
+];
+
+const AFFIRMATIONS = {
+  happy:    ["Your joy is a magnet for infinite abundance. Keep radiating this light — wealth follows joy naturally.", "You are aligned with the frequency of prosperity. Today miracles are multiplying for you.", "Your happiness is the universe's green signal. Everything you desire is rushing towards you right now."],
+  grateful: ["Gratitude is the highest form of wealth. The more you give thanks, the more the universe gives back.", "You are already rich — in love, in breath, in possibility. More is abundantly on its way.", "A grateful heart is a magnet for miracles. Your blessings are expanding with every breath."],
+  calm:     ["Peace is your superpower. In stillness, the universe whispers the exact path to your abundance.", "You are grounded, you are safe, and wealth comes effortlessly to those who are at peace.", "From this calm place, you attract everything gracefully. Trust the divine timing completely."],
+  hopeful:  ["Hope is the seed of manifestation. What you can envision, you can achieve — begin today.", "Your dreams are valid and powerful. The universe has already written your success story.", "Every sunrise is proof that things begin again. Your greatest abundance chapter is just starting."],
+  sad:      ["Even in sadness, you are worthy of unlimited abundance. Breathe. The tide always turns. Your breakthrough is near.", "This feeling is temporary. The universe sees your pain and is already rerouting blessings to you.", "You are not behind. You are exactly where you need to be to receive the greatest version of your life."],
+  anxious:  ["Release the grip of fear. Abundance flows freely to those who trust the process. You are safe and supported.", "Breathe. The universe is working on your behalf even when you cannot see it. Let go and receive.", "Your worth is not measured by your worry. You deserve peace, and peace is the most direct path to plenty."],
+  angry:    ["Your fire can fuel your greatness. Channel this energy into bold, aligned action — and watch it transform.", "You are allowed to feel this fully. Now transmute it — your passion is a force the universe will richly reward.", "Behind every frustration is an unmet desire. Clarity is coming quickly. Abundance is following right behind it."],
+  confused: ["Clarity is coming. Sometimes not knowing the path is the very beginning of the greatest journey of your life.", "Trust yourself completely. Your intuition is your compass. The universe will illuminate one powerful step at a time.", "You don't need all the answers right now. Just take one aligned action today and watch the path reveal itself."],
+};
+
+const QUOTES = [
+  { text: "The amount you earn is in direct proportion to the demand for what you do, your ability to do it, and the difficulty of replacing you.", author: "Earl Nightingale" },
+  { text: "Wealth is not about having a lot of money; it's about having a lot of options.", author: "Chris Rock" },
+  { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+  { text: "Do not save what is left after spending; instead spend what is left after saving.", author: "Warren Buffett" },
+  { text: "An investment in knowledge pays the best interest.", author: "Benjamin Franklin" },
+  { text: "The universe is not outside of you. Look inside yourself; everything that you want, you already are.", author: "Rumi" },
+  { text: "Whatever the mind can conceive and believe, it can achieve.", author: "Napoleon Hill" },
+  { text: "You are a living magnet. What you attract into your life is in harmony with your dominant thoughts.", author: "Brian Tracy" },
+  { text: "Abundance is not something we acquire. It is something we tune into.", author: "Wayne Dyer" },
+  { text: "Money is a tool. Used properly it makes something beautiful; used wrong, it makes a mess.", author: "Bradley Vinson" },
+  { text: "The more you are grateful for what you have, the more you will have to be grateful for.", author: "Zig Ziglar" },
+  { text: "Wealth flows from energy and ideas.", author: "William Feather" },
+];
+
+const MANIFEST_MSGS = [
+  "The universe has acknowledged your intention. Your funds are aligned with your highest good.",
+  "Every rupee / dollar you envision is already seeking you. Your vibration has opened the channel.",
+  "Wealth flows to you like water — naturally, effortlessly, and in ever-increasing abundance.",
+  "You are a conscious co-creator of your financial reality. The numbers are shifting in your favour.",
+  "Your account is a vessel of infinite possibility. The universe fills it according to your belief and action.",
+  "Money is energy. Your chanting has raised your frequency. Abundance is the natural result.",
+  "The seeds you plant today in consciousness become the harvests of tomorrow. Keep going.",
+];
+
+const TRACKERS_DEF = [
+  { id:'income',  name:'Annual income goal',  targetINR:1200000, targetUSD:50000, currentINR:0, currentUSD:0 },
+  { id:'savings', name:'Savings target',       targetINR:500000,  targetUSD:20000, currentINR:0, currentUSD:0 },
+  { id:'invest',  name:'Investment portfolio', targetINR:250000,  targetUSD:10000, currentINR:0, currentUSD:0 },
+  { id:'chant',   name:'Chanting consistency', target:30, current:0, unit:'days' },
+];
+
+const ACTIONS_DEF = [
+  { id:'gratitude', text:'Write down 3 things you are grateful for today',             reward:'+10 abundance points' },
+  { id:'visualise', text:'Visualise your bank account full for 5 minutes with feeling', reward:'+20 manifestation energy' },
+  { id:'chant',     text:'Complete a full chanting ritual with full presence',           reward:'+50 wealth frequency' },
+  { id:'action',    text:'Take one bold action toward your most important financial goal', reward:'+100 universe points' },
+  { id:'learn',     text:'Read or listen to one thing about money, investing, or success', reward:'+15 knowledge wealth' },
+  { id:'body',      text:'Drink water, rest well, and care for your body — your vessel of abundance', reward:'+25 vitality points' },
+  { id:'forgive',   text:'Forgive any past money blocks, mistakes, or limiting beliefs',  reward:'+30 freedom points' },
+];
+
+/* ============================
+   STATE (loaded from localStorage)
+   ============================ */
+let state = {
+  currency: 'INR',
+  netWorth: 0,
+  totalManifested: 0,
+  totalChants: 0,
+  sessions: 0,
+  streak: 0,
+  lastDate: '',
+  acctLast2: '••',
+  history: [],
+  actionsDoneToday: [],
+  actionsDoneDate: '',
+  moodCount: {},
+  trackerValues: {},
+};
+
+let chantTimes = 21;
+let chantCount = 0;
+let chantMantra = '';
+let chantAmount = 0;
+let currentMood = '';
+
+const SYM = { INR: '₹', USD: '$' };
+
+function sym() { return SYM[state.currency]; }
+
+/* ============================
+   PERSIST
+   ============================ */
+function save() {
+  try { localStorage.setItem('abundancePortal_v2', JSON.stringify(state)); } catch(e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem('abundancePortal_v2');
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch(e) {}
+}
+
+/* ============================
+   STREAK
+   ============================ */
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (state.lastDate === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (state.lastDate === yesterday) { state.streak++; }
+  else if (state.lastDate !== today) { state.streak = 1; }
+  state.lastDate = today;
+  save();
+}
+
+/* ============================
+   INIT
+   ============================ */
+function init() {
+  load();
+  updateStreak();
+  initNotesBg();
+  renderAll();
+  renderDailyQuote();
+  // Reset daily actions if new day
+  const today = new Date().toDateString();
+  if (state.actionsDoneDate !== today) {
+    state.actionsDoneToday = [];
+    state.actionsDoneDate = today;
+    save();
+  }
+}
+
+/* ============================
+   NOTES BACKGROUND
+   ============================ */
+function initNotesBg() {
+  const bg = document.getElementById('notes-bg');
+  bg.innerHTML = '';
+  const notes = state.currency === 'INR'
+    ? ['₹ 500', '₹ 2000', '₹ 100', '₹ 500', '₹ 2000', '₹ 50']
+    : ['$ 100', '$ 50', '$ 20', '$ 100', '$ 50', '$ 10'];
+  for (let i = 0; i < 22; i++) {
+    const n = document.createElement('div');
+    n.className = 'note-float';
+    n.textContent = notes[i % notes.length];
+    n.style.left = (Math.random() * 94) + '%';
+    n.style.animationDuration = (9 + Math.random() * 14) + 's';
+    n.style.animationDelay = (Math.random() * 16) + 's';
+    n.style.fontSize = (10 + Math.random() * 5) + 'px';
+    bg.appendChild(n);
+  }
+}
+
+/* ============================
+   CURRENCY
+   ============================ */
+function setCurrency(c, btn) {
+  state.currency = c;
+  save();
+  document.querySelectorAll('.curr-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.curr-sym').forEach(el => el.textContent = sym());
+  initNotesBg();
+  renderAll();
+}
+
+/* ============================
+   TABS
+   ============================ */
+function showTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'goals')   renderGoals();
+  if (tab === 'history') renderHistory();
+  if (tab === 'game')    renderGame();
+  if (tab === 'wealth')  renderWealth();
+}
+
+/* ============================
+   CHANT
+   ============================ */
+function setTimes(n, btn) {
+  chantTimes = n;
+  document.querySelectorAll('.times-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function startChant() {
+  const mantra = document.getElementById('mantra-input').value.trim();
+  if (!mantra) { alert('Please enter your mantra or affirmation first.'); return; }
+  chantMantra = mantra;
+  chantAmount = parseFloat(document.getElementById('amount-input').value) || 0;
+  const acct = document.getElementById('acct-input').value.trim();
+  if (acct) state.acctLast2 = acct;
+
+  chantCount = 0;
+  document.getElementById('chant-num').textContent = '0';
+  document.getElementById('chant-of-label').textContent = 'of ' + chantTimes;
+  document.getElementById('chant-display').textContent = chantMantra;
+  document.getElementById('chant-prog').style.width = '0%';
+  document.getElementById('chant-tap-btn').style.display = 'inline-block';
+  document.getElementById('chant-complete-text').style.display = 'none';
+  document.getElementById('chant-modal').classList.add('open');
+}
+
+function tapChant() {
+  chantCount++;
+  document.getElementById('chant-num').textContent = chantCount;
+  const pct = (chantCount / chantTimes) * 100;
+  document.getElementById('chant-prog').style.width = pct + '%';
+
+  if (chantCount >= chantTimes) {
+    document.getElementById('chant-tap-btn').style.display = 'none';
+    const msg = chantAmount > 0
+      ? `✦ ${chantTimes} chants complete!\n\n${sym()}${chantAmount.toLocaleString()} is safely\ndeposited in your account\nending ${state.acctLast2}.\n\nThe universe has received\nyour signal. It is done. ✦`
+      : `✦ ${chantTimes} sacred chants complete!\n\nYour intention is sealed.\nThe universe has received your signal.\n\nAbundance is flowing to you. ✦`;
+    const el = document.getElementById('chant-complete-text');
+    el.textContent = msg;
+    el.style.display = 'block';
+
+    // Update state
+    state.totalChants += chantTimes;
+    state.sessions++;
+    if (chantAmount > 0) { state.netWorth += chantAmount; state.totalManifested += chantAmount; }
+    state.history.unshift({
+      date: new Date().toLocaleDateString('en-IN'),
+      mantra: chantMantra,
+      amount: chantAmount,
+      times: chantTimes,
+      acct: state.acctLast2,
+      currency: state.currency,
+    });
+    updateStreak();
+    save();
+    triggerRain();
+    renderAll();
+  }
+}
+
+function closeChant() {
+  document.getElementById('chant-modal').classList.remove('open');
+}
+
+/* ============================
+   DEPOSIT
+   ============================ */
+function processDeposit() {
+  const amount = parseFloat(document.getElementById('dep-amount').value) || 0;
+  if (!amount) { alert('Please enter an amount.'); return; }
+  const acct = document.getElementById('dep-acct').value.trim() || state.acctLast2;
+  state.acctLast2 = acct || '••';
+
+  document.getElementById('proc-acct-display').textContent = 'Account ending: ' + state.acctLast2;
+  document.getElementById('proc-success').style.display = 'none';
+  document.getElementById('proc-dots').style.display = 'flex';
+  document.getElementById('proc-modal').classList.add('open');
+  triggerRain();
+
+  setTimeout(() => {
+    state.netWorth += amount;
+    state.totalManifested += amount;
+    state.sessions++;
+    state.history.unshift({
+      date: new Date().toLocaleDateString('en-IN'),
+      mantra: document.getElementById('dep-note').value || 'Wealth deposit',
+      amount,
+      times: 0,
+      acct: state.acctLast2,
+      currency: state.currency,
+    });
+    save();
+    document.getElementById('proc-amount-text').textContent = sym() + amount.toLocaleString() + ' manifested';
+    document.getElementById('proc-dots').style.display = 'none';
+    document.getElementById('proc-success').style.display = 'block';
+    renderAll();
+  }, 3200);
+}
+
+function closeProc() {
+  document.getElementById('proc-modal').classList.remove('open');
+}
+
+/* ============================
+   RAIN
+   ============================ */
+function triggerRain() {
+  const overlay = document.getElementById('rain-overlay');
+  overlay.style.display = 'block';
+  overlay.innerHTML = '';
+  const notes = state.currency === 'INR'
+    ? ['₹ 500', '₹ 2000', '₹ 100']
+    : ['$ 100', '$ 50', '$ 20'];
+  for (let i = 0; i < 35; i++) {
+    setTimeout(() => {
+      const n = document.createElement('div');
+      n.className = 'rain-note';
+      n.textContent = notes[i % notes.length];
+      n.style.left = (Math.random() * 94) + 'vw';
+      const dur = 1.8 + Math.random() * 1.8;
+      n.style.animationDuration = dur + 's';
+      overlay.appendChild(n);
+    }, i * 55);
+  }
+  setTimeout(() => { overlay.style.display = 'none'; }, 6000);
+}
+
+/* ============================
+   MOOD
+   ============================ */
+function selectMood(mood, btn) {
+  currentMood = mood;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (!state.moodCount) state.moodCount = {};
+  state.moodCount[mood] = (state.moodCount[mood] || 0) + 1;
+  save();
+  newAffirmation();
+}
+
+function newAffirmation() {
+  const mood = currentMood || 'hopeful';
+  const arr = AFFIRMATIONS[mood];
+  document.getElementById('affirmation-box').textContent = arr[Math.floor(Math.random() * arr.length)];
+}
+
+function renderDailyQuote() {
+  const idx = new Date().getDate() % QUOTES.length;
+  document.getElementById('q-text').textContent = QUOTES[idx].text;
+  document.getElementById('q-author').textContent = '— ' + QUOTES[idx].author;
+}
+
+/* ============================
+   GOALS
+   ============================ */
+function renderGoals() {
+  const tList = document.getElementById('tracker-list');
+  tList.innerHTML = TRACKERS_DEF.map(t => {
+    if (t.unit) {
+      const cur = state.totalChants > 0 ? Math.min(t.target, state.sessions) : 0;
+      const pct = Math.min(100, Math.round((cur / t.target) * 100));
+      return `<div class="tracker-item">
+        <div class="tracker-header"><span class="tracker-name">${t.name}</span><span class="tracker-pct">${pct}%</span></div>
+        <div class="tracker-bar"><div class="tracker-fill" style="width:${pct}%"></div></div>
+        <div class="tracker-sub">${cur} / ${t.target} ${t.unit}</div>
+      </div>`;
+    }
+    const target = state.currency === 'INR' ? t.targetINR : t.targetUSD;
+    const cur = Math.min(target, state.netWorth > 0 ? Math.round(state.netWorth * 0.15) : 0);
+    const pct = Math.min(100, Math.round((cur / target) * 100));
+    return `<div class="tracker-item">
+      <div class="tracker-header"><span class="tracker-name">${t.name}</span><span class="tracker-pct">${pct}%</span></div>
+      <div class="tracker-bar"><div class="tracker-fill" style="width:${pct}%"></div></div>
+      <div class="tracker-sub">${sym()}${cur.toLocaleString()} of ${sym()}${target.toLocaleString()}</div>
+    </div>`;
+  }).join('');
+
+  const aList = document.getElementById('actions-list');
+  aList.innerHTML = ACTIONS_DEF.map(a => {
+    const done = state.actionsDoneToday.includes(a.id);
+    return `<div class="action-item ${done ? 'done' : ''}">
+      <div class="action-check ${done ? 'done' : ''}" onclick="toggleAction('${a.id}',this)">✓</div>
+      <div class="action-text-wrap">
+        <div class="action-text" style="${done ? 'text-decoration:line-through;opacity:0.6;' : ''}">${a.text}</div>
+        <div class="action-reward">${a.reward}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleAction(id, el) {
+  if (state.actionsDoneToday.includes(id)) {
+    state.actionsDoneToday = state.actionsDoneToday.filter(x => x !== id);
+  } else {
+    state.actionsDoneToday.push(id);
+  }
+  save();
+  renderGoals();
+}
+
+/* ============================
+   HISTORY
+   ============================ */
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (!state.history.length) {
+    list.innerHTML = '<div class="empty-state">No sessions yet. Begin your first chanting ritual ✦</div>';
+    return;
+  }
+  list.innerHTML = state.history.slice(0, 50).map(h => {
+    const s = h.currency === 'USD' ? '$' : '₹';
+    return `<div class="history-item">
+      <div class="hist-dot"></div>
+      <div style="flex:1;min-width:0;">
+        <div class="hist-top">
+          <div class="hist-title">${h.mantra.substring(0,45)}${h.mantra.length > 45 ? '…' : ''}</div>
+          <div class="hist-amount">${h.amount ? s + h.amount.toLocaleString() : ''}</div>
+        </div>
+        <div class="hist-sub">${h.date}${h.times ? ' · ' + h.times + ' chants' : ' · deposit'}${h.acct && h.acct !== '••' ? ' · acct ••' + h.acct : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function clearHistory() {
+  if (confirm('Clear all history? This cannot be undone.')) {
+    state.history = [];
+    save();
+    renderHistory();
+  }
+}
+
+/* ============================
+   GAME / BADGES
+   ============================ */
+function renderGame() {
+  const sessions = state.sessions;
+  let level = LEVELS[0];
+  let nextLevel = LEVELS[1];
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (sessions >= LEVELS[i].min) { level = LEVELS[i]; nextLevel = LEVELS[i + 1] || null; break; }
+  }
+  document.getElementById('game-avatar').textContent  = level.avatar;
+  document.getElementById('game-title').textContent   = level.title;
+  document.getElementById('game-subtitle').textContent = level.sub;
+
+  if (nextLevel) {
+    const pct = Math.min(100, Math.round(((sessions - level.min) / (nextLevel.min - level.min)) * 100));
+    document.getElementById('game-prog').style.width = pct + '%';
+    document.getElementById('game-next').textContent = `${sessions - level.min} / ${nextLevel.min - level.min} sessions to "${nextLevel.title}"`;
+  } else {
+    document.getElementById('game-prog').style.width = '100%';
+    document.getElementById('game-next').textContent = 'Maximum level reached ✦';
+  }
+
+  const earned = BADGES_DEF.filter(b => b.cond(state));
+  const bRow = document.getElementById('badge-row');
+  if (!earned.length) {
+    bRow.innerHTML = '<div class="empty-state" style="width:100%;">Complete sessions to earn badges ✦</div>';
+  } else {
+    bRow.innerHTML = earned.map(b =>
+      `<div class="badge earned">${b.emoji} ${b.label}</div>`
+    ).join('');
+  }
+
+  const msgs = [
+    'Every chant is a brick in the palace of your abundance. Keep building.',
+    'You are writing a new financial story with every session.',
+    'The universe rewards consistent faith. You are on the right path.',
+    'Wealth is your birthright. Claim it with joy and gratitude.',
+    'Your vibration is rising. Your bank account will follow.',
+  ];
+  document.getElementById('game-msg').textContent = msgs[state.sessions % msgs.length];
+}
+
+/* ============================
+   RENDER ALL
+   ============================ */
+function renderAll() {
+  const s = sym();
+  document.getElementById('nw-val').textContent = s + state.netWorth.toLocaleString();
+  document.getElementById('nw-acct').textContent = 'Account ending: ' + state.acctLast2;
+  document.getElementById('s-manifested').textContent = s + state.totalManifested.toLocaleString();
+  document.getElementById('s-chants').textContent = state.totalChants.toLocaleString();
+  document.getElementById('s-streak').textContent = state.streak + '🔥';
+  renderWealth();
+}
+
+function renderWealth() {
+  const s = sym();
+  document.getElementById('w-total').textContent = s + state.totalManifested.toLocaleString();
+  document.getElementById('w-chants').textContent = state.totalChants.toLocaleString();
+  document.getElementById('w-sessions').textContent = state.sessions;
+  const idx = state.sessions % MANIFEST_MSGS.length;
+  document.getElementById('manifest-msg').textContent = state.sessions > 0
+    ? MANIFEST_MSGS[idx]
+    : 'Complete your first chanting session to unlock your personalised abundance message.';
+}
+
+/* ============================
+   BOOT
+   ============================ */
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
